@@ -41,16 +41,20 @@ exports.getAllRequests = async (req, res) => {
 
 exports.updateStatus = async (req, res) => {
   try {
-    const { status } = req.body;
+    const { status, isBroken } = req.body;
     const request = await Request.findById(req.params.id);
-    if (!request) return res.status(404).json({ message: 'Заявка не найдена' });
+    if (!request) return res.status(404).json({ message: 'הבקשה לא נמצאה' });
 
     request.status = status;
     await request.save();
 
     if (status === 'approved') {
       await Item.findByIdAndUpdate(request.item, { status: 'borrowed' });
-    } else if (status === 'returned' || status === 'rejected') {
+    } else if (status === 'returned') {
+      // Если вернули сломанным — ставим статус 'maintenance', иначе 'available'
+      const nextItemStatus = isBroken ? 'maintenance' : 'available';
+      await Item.findByIdAndUpdate(request.item, { status: nextItemStatus });
+    } else if (status === 'rejected') {
       await Item.findByIdAndUpdate(request.item, { status: 'available' });
     }
 

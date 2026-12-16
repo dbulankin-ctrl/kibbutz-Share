@@ -6,7 +6,7 @@ exports.register = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
     const exists = await User.findOne({ email });
-    if (exists) return res.status(400).json({ message: 'Пользователь уже существует' });
+    if (exists) return res.status(400).json({ message: 'משתמש קיים' });
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await User.create({ name, email, password: hashedPassword, role: role || 'resident' });
@@ -23,7 +23,7 @@ exports.login = async (req, res) => {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
     if (!user || !(await bcrypt.compare(password, user.password))) {
-      return res.status(400).json({ message: 'Неверный email или пароль' });
+      return res.status(400).json({ message: 'שם או סיסמה לא נכונים' });
     }
 
     const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });

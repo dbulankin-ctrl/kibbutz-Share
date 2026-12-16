@@ -31,3 +31,17 @@ exports.deleteItem = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
+exports.finishMaintenance = async (req, res) => {
+  try {
+    const item = await Item.findByIdAndUpdate(
+      req.params.id,
+      { status: 'available' },
+      { new: true }
+    );
+    if (!item) return res.status(404).json({ message: 'הפריט לא נמצא' });
+    res.json(item);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
